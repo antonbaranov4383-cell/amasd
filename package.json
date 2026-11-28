@@ -1,19 +1,10 @@
 {
   "name": "gifty-nifty",
   "version": "1.0.0",
-  "description": "Gifty Nifty - космический портал с кейсами",
+  "description": "Gifty Nifty - zero dependencies",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node server/index.js",
     "build": "node -e \"console.log('Build OK: Gifty Nifty ready')\""
-  },
-  "dependencies": {
-    "express": "^4.22.3",
-    "http-proxy-agent": "^7.0.2",
-    "https-proxy-agent": "^7.0.6",
-    "node-fetch": "^2.7.0",
-    "node-telegram-bot-api": "^0.66.0",
-    "ws": "^8.16.0"
   }
 }

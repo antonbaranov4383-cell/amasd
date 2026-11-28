@@ -1,79 +1,83 @@
 /**
- * Gifty Nifty — Главный сервер
- * Запускает веб-сервер и Telegram бота
+ * Gifty Nifty — HTTP сервер (без зависимостей)
  */
 
-const express = require('express');
+const http = require('http');
+const fs = require('fs');
 const path = require('path');
 const CONFIG = require('./config');
-const proxyManager = require('./proxy-manager');
 const { startBot } = require('./bot');
 
-const app = express();
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon'
+};
 
-// Статические файлы
-app.use(express.static(path.join(__dirname, '..', 'public')));
+const server = http.createServer((req, res) => {
+  let filePath = req.url === '/' ? '/index.html' : req.url;
+  filePath = path.join(__dirname, '..', 'public', filePath);
 
-// API для фронтенда
-app.get('/api/status', (req, res) => {
-  res.json({
-    status: 'online',
-    proxy: proxyManager.bestProxy ? {
-      address: proxyManager.bestProxy.proxy,
-      ping: proxyManager.bestProxy.ping
-    } : null,
-    workingProxies: proxyManager.proxies.length
+  const ext = path.extname(filePath);
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      if (err.code === 'ENOENT') {
+        // SPA fallback
+        fs.readFile(path.join(__dirname, '..', 'public', 'index.html'), (err2, data2) => {
+          if (err2) {
+            res.writeHead(500);
+            res.end('Error loading page');
+            return;
+          }
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(data2);
+        });
+      } else {
+        res.writeHead(500);
+        res.end('Server error');
+      }
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': contentType });
+    res.end(data);
   });
 });
 
-// Все остальные запросы → index.html (SPA)
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
-});
-
-// Запуск
 async function main() {
   console.log('');
   console.log('╔══════════════════════════════════════╗');
   console.log('║       ✨ GIFTY NIFTY ✨              ║');
-  console.log('║   Космический портал с кейсами       ║');
+  console.log('║   Zero-dependency cosmic portal      ║');
   console.log('╚══════════════════════════════════════╝');
   console.log('');
 
-  // Запуск поиска прокси
-  proxyManager.startAutoCheck();
-
-  // Запуск веб-сервера
-  app.listen(CONFIG.port, () => {
-    console.log(`[Server] Веб-сервер запущен: http://localhost:${CONFIG.port}`);
+  server.listen(CONFIG.port, () => {
+    console.log(`[Server] Running: http://localhost:${CONFIG.port}`);
   });
 
-  // Запуск бота (с задержкой чтобы прокси успел инициализироваться)
   setTimeout(async () => {
     try {
       await startBot();
     } catch (err) {
-      console.error('[Bot] Ошибка запуска бота:', err.message);
-      console.log('[Bot] Бот будет перезапущен через 30 секунд...');
-      setTimeout(() => startBot(), 30000);
+      console.error('[Bot] Error:', err.message);
     }
-  }, 8000);
+  }, 2000);
 }
 
 main().catch(err => {
-  console.error('Критическая ошибка:', err);
+  console.error('Critical error:', err);
   process.exit(1);
 });
 
-// Graceful shutdown
 process.on('SIGINT', () => {
-  console.log('\n[Server] Остановка...');
-  proxyManager.stopAutoCheck();
-  process.exit(0);
-});
-
-process.on('SIGTERM', () => {
-  console.log('\n[Server] Остановка...');
-  proxyManager.stopAutoCheck();
+  console.log('\n[Server] Stopping...');
   process.exit(0);
 });
