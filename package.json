@@ -1,0 +1,10 @@
+{
+  "name": "gifty-nifty",
+  "version": "1.0.0",
+  "description": "Gifty Nifty - zero dependencies",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "build": "node -e \"console.log('Build OK: Gifty Nifty ready')\""
+  }
+}
