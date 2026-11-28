@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gifty Nifty — Открывай кейсы. Лови звёзды.</title>
+  <meta name="description" content="Gifty Nifty — космический демо-портал с кейсами, играми и виртуальными звёздами. Открывай кейсы, играй в мини-игры, собирай коллекцию предметов.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Звёздный фон -->
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+  <!-- Дисклеймер при первом входе -->
+  <div id="disclaimer-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Дисклеймер">
+    <div class="modal-content disclaimer-modal">
+      <div class="modal-icon">⚠️</div>
+      <h2>Добро пожаловать в Gifty Nifty!</h2>
+      <p>Демо-проект. Виртуальные звёзды не имеют денежной стоимости, не продаются и не выводятся. Это не азартная игра на деньги.</p>
+      <p>Все предметы и валюта существуют только в рамках демонстрации.</p>
+      <button class="btn-primary" id="disclaimer-accept">Понятно, играть! ✨</button>
+    </div>
+  </div>
+
+  <!-- Шапка -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a href="#" class="logo" aria-label="Gifty Nifty — на главную">
+        <svg class="logo-icon" viewBox="0 0 40 40" width="36" height="36">
+          <defs>
+            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#35c8f5"/>
+              <stop offset="100%" stop-color="#2f7bff"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 2 L24 14 L36 14 L26 22 L30 34 L20 26 L10 34 L14 22 L4 14 L16 14 Z" fill="url(#logoGrad)"/>
+          <path d="M32 4 Q36 8 38 4" stroke="#35c8f5" stroke-width="1.5" fill="none" opacity="0.7"/>
+        </svg>
+        <span class="logo-text">GIFTY NIFTY</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#cases" class="nav-link">Кейсы</a>
+        <a href="#games" class="nav-link">Игры</a>
+        <a href="#upgrade" class="nav-link">Апгрейд</a>
+        <a href="#top" class="nav-link">Топ</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="balance-pill" id="balance-pill" aria-label="Баланс">
+          <span class="balance-icon">✦</span>
+          <span class="balance-value" id="balance-display">1 000</span>
+        </div>
+        <button class="btn-bonus" id="btn-bonus" aria-label="Ежедневный бонус">
+          <span class="bonus-timer" id="bonus-timer">🎁</span>
+        </button>
+        <button class="burger" id="burger" aria-label="Меню">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-menu" id="mobile-menu">
+    <nav class="mobile-nav">
+      <a href="#cases" class="mobile-nav-link">🎁 Кейсы</a>
+      <a href="#games" class="mobile-nav-link">🎮 Игры</a>
+      <a href="#upgrade" class="mobile-nav-link">⬆️ Апгрейд</a>
+      <a href="#top" class="mobile-nav-link">🏆 Топ</a>
+      <a href="#faq" class="mobile-nav-link">❓ FAQ</a>
+    </nav>
+  </div>
+
+  <main>
+    <!-- Hero секция -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <h1 class="hero-title">Лови свой <span class="gradient-text">звёздный дроп</span></h1>
+        <p class="hero-subtitle">Открывай кейсы, играй в мини-игры, собирай редкие предметы. Всё на виртуальных звёздах!</p>
+        <div class="hero-buttons">
+          <a href="#cases" class="btn-primary btn-large">Открыть бесплатный кейс 🎁</a>
+          <a href="#games" class="btn-secondary btn-large">Играть в комету ☄️</a>
+        </div>
+      </div>
+      <div class="hero-cards" aria-hidden="true">
+        <div class="floating-card card-1">💎</div>
+        <div class="floating-card card-2">👑</div>
+        <div class="floating-card card-3">🌀</div>
+      </div>
+    </section>
+
+    <!-- LIVE лента -->
+    <section class="live-feed" aria-label="Последние дропы">
+      <div class="live-label">🔴 LIVE</div>
+      <div class="live-scroll" id="live-scroll"></div>
+    </section>
+
+    <!-- Кейсы -->
+    <section class="section" id="cases">
+      <h2 class="section-title">Кейсы <span class="gradient-text">✦</span></h2>
+      <p class="section-desc">Выбирай кейс и испытай удачу</p>
+      <div class="cases-grid" id="cases-grid"></div>
+    </section>
+
+    <!-- Модалка кейса -->
+    <div class="modal-overlay" id="case-modal" role="dialog" aria-modal="true">
+      <div class="modal-content case-modal">
+        <button class="modal-close" id="case-modal-close" aria-label="Закрыть">&times;</button>
+        <div class="case-modal-header" id="case-modal-header"></div>
+        <div class="case-modal-items" id="case-modal-items"></div>
+        <button class="btn-primary btn-open-case" id="btn-open-case">Открыть</button>
+      </div>
+    </div>
+
+    <!-- Рулетка -->
+    <div class="modal-overlay" id="roulette-modal" role="dialog" aria-modal="true">
+      <div class="modal-content roulette-modal">
+        <div class="roulette-container" id="roulette-container">
+          <div class="roulette-pointer"></div>
+          <div class="roulette-strip" id="roulette-strip"></div>
+        </div>
+        <div class="roulette-result" id="roulette-result"></div>
+        <div class="roulette-actions" id="roulette-actions"></div>
+      </div>
+    </div>
+
+    <!-- Игры -->
+    <section class="section" id="games">
+      <h2 class="section-title">Игры <span class="gradient-text">🎮</span></h2>
+      <p class="section-desc">Мини-игры на виртуальные звёзды</p>
+      <div class="games-grid">
+        
+        <!-- Комета (Краш) -->
+        <div class="game-card" id="game-crash-card">
+          <div class="game-card-header">
+            <h3>☄️ Комета</h3>
+            <span class="game-players" id="crash-players">0 играют</span>
+          </div>
+          <div class="crash-game" id="crash-game">
+            <canvas id="crash-canvas" width="300" height="200"></canvas>
+            <div class="crash-multiplier" id="crash-multiplier">1.00x</div>
+            <div class="crash-status" id="crash-status">Сделай ставку</div>
+          </div>
+          <div class="game-controls">
+            <input type="number" class="bet-input" id="crash-bet" placeholder="Ставка ✦" min="10" value="50">
+            <button class="btn-primary btn-game" id="crash-start">Старт ☄️</button>
+            <button class="btn-secondary btn-game" id="crash-cashout" disabled>Забрать</button>
+          </div>
+        </div>
+
+        <!-- Созвездие (Мины) -->
+        <div class="game-card" id="game-mines-card">
+          <div class="game-card-header">
+            <h3>⭐ Созвездие</h3>
+            <span class="game-players" id="mines-players">0 играют</span>
+          </div>
+          <div class="mines-game">
+            <div class="mines-field" id="mines-field"></div>
+            <div class="mines-info">
+              <div class="mines-multiplier" id="mines-multiplier">1.00x</div>
+              <div class="mines-status" id="mines-status">Выбери ставку</div>
+            </div>
+          </div>
+          <div class="game-controls">
+            <input type="number" class="bet-input" id="mines-bet" placeholder="Ставка ✦" min="10" value="50">
+            <select class="mines-count-select" id="mines-count">
+              <option value="3">3 мины</option>
+              <option value="5" selected>5 мин</option>
+              <option value="7">7 мин</option>
+              <option value="10">10 мин</option>
+            </select>
+            <button class="btn-primary btn-game" id="mines-start">Начать ⭐</button>
+            <button class="btn-secondary btn-game" id="mines-cashout" disabled>Забрать</button>
+          </div>
+        </div>
+
+        <!-- Дуэль -->
+        <div class="game-card" id="game-duel-card">
+          <div class="game-card-header">
+            <h3>⚔️ Дуэль</h3>
+            <span class="game-players" id="duel-players">0 играют</span>
+          </div>
+          <div class="duel-game">
+            <div class="duel-arena" id="duel-arena">
+              <div class="duel-player duel-you">
+                <div class="duel-avatar">🧑‍🚀</div>
+                <div class="duel-name">Ты</div>
+              </div>
+              <div class="duel-vs">VS</div>
+              <div class="duel-player duel-bot">
+                <div class="duel-avatar">🤖</div>
+                <div class="duel-name" id="duel-bot-name">Бот</div>
+              </div>
+            </div>
+            <div class="duel-result" id="duel-result"></div>
+          </div>
+          <div class="game-controls">
+            <input type="number" class="bet-input" id="duel-bet" placeholder="Ставка ✦" min="10" value="50">
+            <button class="btn-primary btn-game" id="duel-start">Дуэль ⚔️</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Апгрейд -->
+    <section class="section" id="upgrade">
+      <h2 class="section-title">Спутник <span class="gradient-text">⬆️</span></h2>
+      <p class="section-desc">Улучши предмет — получи более ценный</p>
+      <div class="upgrade-panel">
+        <div class="upgrade-source">
+          <h4>Твой предмет</h4>
+          <div class="upgrade-slot" id="upgrade-source-slot">
+            <span class="upgrade-empty">Выбери из инвентаря</span>
+          </div>
+        </div>
+        <div class="upgrade-wheel">
+          <svg viewBox="0 0 120 120" class="upgrade-circle" id="upgrade-circle">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(90,160,255,0.1)" stroke-width="8"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="url(#upgradeGrad)" stroke-width="8" 
+                    stroke-dasharray="314" stroke-dashoffset="314" id="upgrade-arc"
+                    transform="rotate(-90 60 60)"/>
+            <defs>
+              <linearGradient id="upgradeGrad">
+                <stop offset="0%" stop-color="#35c8f5"/>
+                <stop offset="100%" stop-color="#7c5cff"/>
+              </linearGradient>
+            </defs>
+            <text x="60" y="65" text-anchor="middle" fill="#eaf3ff" font-size="16" font-weight="700" id="upgrade-chance">0%</text>
+          </svg>
+          <button class="btn-primary" id="upgrade-go" disabled>Улучшить 🚀</button>
+        </div>
+        <div class="upgrade-target">
+          <h4>Цель</h4>
+          <div class="upgrade-slot" id="upgrade-target-slot">
+            <span class="upgrade-empty">Выбери цель</span>
+          </div>
+          <div class="upgrade-targets" id="upgrade-targets"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Топ недели -->
+    <section class="section" id="top">
+      <h2 class="section-title">Топ недели <span class="gradient-text">🏆</span></h2>
+      <p class="section-desc">Лучшие игроки (демо-данные)</p>
+      <div class="top-table" id="top-table"></div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <h2 class="section-title">FAQ <span class="gradient-text">❓</span></h2>
+      <div class="faq-list" id="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">Это настоящий сайт с подарками?</button>
+          <div class="faq-answer"><p>Нет! Это демо-проект. Все звёзды и предметы виртуальные, не имеют денежной стоимости и не могут быть выведены или проданы за реальные деньги.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">Что за звёзды ✦?</button>
+          <div class="faq-answer"><p>Звёзды — это внутренняя виртуальная валюта демо-проекта. Ты получаешь их за открытие кейсов, победы в играх и ежедневные бонусы. Они существуют только здесь.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">Как получить ещё звёзд?</button>
+          <div class="faq-answer"><p>Забирай ежедневный бонус (+50–500 ✦ раз в 24 часа), открывай бесплатный кейс «Звёздная пыль», выигрывай в мини-играх. Также можно продать ненужные предметы из инвентаря.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">Результаты честные?</button>
+          <div class="faq-answer"><p>Да! Все результаты определяются через Math.random() — стандартный генератор случайных чисел JavaScript. Шансы выпадения предметов указаны в каждом кейсе и соблюдаются.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">Что за предметы?</button>
+          <div class="faq-answer"><p>Все предметы — оригинальные выдуманные объекты с уникальными названиями и emoji-иконками. Они не связаны с реальными цифровыми подарками или NFT. Существуют только в рамках этого демо.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Инвентарь (выезжающая панель) -->
+  <div class="inventory-panel" id="inventory-panel">
+    <div class="inventory-header">
+      <h3>🎒 Инвентарь</h3>
+      <button class="inventory-close" id="inventory-close" aria-label="Закрыть инвентарь">&times;</button>
+    </div>
+    <div class="inventory-grid" id="inventory-grid"></div>
+    <button class="btn-inventory-toggle" id="btn-inventory-toggle" aria-label="Открыть инвентарь">🎒</button>
+  </div>
+
+  <!-- Модалка бонуса -->
+  <div class="modal-overlay" id="bonus-modal" role="dialog" aria-modal="true">
+    <div class="modal-content bonus-modal">
+      <button class="modal-close" id="bonus-modal-close" aria-label="Закрыть">&times;</button>
+      <h2>🎡 Колесо удачи</h2>
+      <div class="bonus-wheel-container">
+        <canvas id="bonus-wheel" width="280" height="280"></canvas>
+        <div class="wheel-pointer">▼</div>
+      </div>
+      <button class="btn-primary" id="bonus-spin">Крутить! 🎁</button>
+      <p class="bonus-timer-text" id="bonus-timer-text"></p>
+    </div>
+  </div>
+
+  <!-- Модалка пополнения -->
+  <div class="modal-overlay" id="deposit-modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button class="modal-close" id="deposit-modal-close" aria-label="Закрыть">&times;</button>
+      <div class="modal-icon">💫</div>
+      <h2>Это демо!</h2>
+      <p>Звёзды виртуальные. Забирай ежедневный бонус <strong>+250 ✦</strong></p>
+      <button class="btn-primary" id="deposit-bonus-btn">Забрать бонус ✨</button>
+    </div>
+  </div>
+
+  <!-- Тосты -->
+  <div class="toasts-container" id="toasts-container"></div>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <svg viewBox="0 0 40 40" width="28" height="28">
+          <path d="M20 2 L24 14 L36 14 L26 22 L30 34 L20 26 L10 34 L14 22 L4 14 L16 14 Z" fill="#35c8f5"/>
+        </svg>
+        <span>GIFTY NIFTY</span>
+      </div>
+      <p class="footer-disclaimer">Демо-проект. Виртуальные звёзды не имеют денежной стоимости, не продаются и не выводятся. Это не азартная игра на деньги.</p>
+      <p class="footer-copy">Сделано под звёздами ✨ © <span id="footer-year"></span></p>
+    </div>
+  </footer>
+
+  <!-- Скрипты -->
+  <script src="/js/data.js"></script>
+  <script src="/js/stars-bg.js"></script>
+  <script src="/js/cases.js"></script>
+  <script src="/js/games.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
